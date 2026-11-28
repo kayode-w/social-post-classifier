@@ -35,3 +35,16 @@ sources:
             description: "Server part of the author's handle (e.g. gamefan.net). Used to spot bridged and news accounts. Usernames are never stored."
           - name: loaded_at
             description: "When the pipeline loaded this batch (UTC). One value per run."
+      
+      - name: post_sentiment
+        description: >
+          Sentiment scores for each post, calculated using VADER.
+        columns:
+          - name: post_id
+            description: "Reference to the post in raw_posts."
+            data_tests:
+              - not_null
+          - name: compound
+            description: "Overall sentiment score from VADER (-1 to 1)."
+          - name: scored_at
+            description: "When the sentiment was calculated (UTC)."

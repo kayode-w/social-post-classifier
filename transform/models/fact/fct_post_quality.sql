@@ -31,11 +31,23 @@ quality_check as
         	) as is_on_topic
 		
 	from posts
-)
+),
+post_quality as
+(
+	select 
+	a.*,
+	b.sentiment_score,
+	b.sentiment_label,
+	b.scored_at
+	from quality_check a
+	left join {{ref('stg_post_sentiment')}} b
+	on a.post_id = b.post_id
+	)
+
 select 
 *,
 case
 	when is_original and is_not_stuffed and is_on_topic then true
 	else false
 	end as passed_quality_check
-from quality_check
+from post_quality
