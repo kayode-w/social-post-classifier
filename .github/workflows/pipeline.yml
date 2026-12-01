@@ -1,6 +1,6 @@
 name: pipeline
 
-# Version 1: only checks that GitHub can reach RDS.
+# Version 2: runs the whole pipeline, in order. Any failed step stops the rest.
 on:
   workflow_dispatch:            # the "Run workflow" button on the Actions tab
   push:
@@ -32,3 +32,17 @@ jobs:
       - name: Check dbt can reach RDS
         working-directory: transform
         run: dbt debug --profiles-dir .
+
+      - name: Extract and load posts (ignition.py)
+        run: python ignition.py
+
+      - name: Build models (clean text for sentiment)
+        working-directory: transform
+        run: dbt run --profiles-dir .
+
+      - name: Score new posts (sentiment.py)
+        run: python sentiment.py
+
+      - name: Build and test everything (seeds, models, tests)
+        working-directory: transform
+        run: dbt build --profiles-dir .
