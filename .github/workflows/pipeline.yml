@@ -1,0 +1,34 @@
+name: pipeline
+
+# Version 1: only checks that GitHub can reach RDS.
+on:
+  workflow_dispatch:            # the "Run workflow" button on the Actions tab
+  push:
+    branches: [github_actions]  # also runs on every push to this branch, for testing. Remove later.
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    env:                        # the .env values, read from GitHub Secrets
+      DB_HOST: ${{ secrets.DB_HOST }}
+      DB_PORT: ${{ secrets.DB_PORT }}
+      DB_NAME: ${{ secrets.DB_NAME }}
+      DB_USER: ${{ secrets.DB_USER }}
+      DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+
+    steps:
+      - name: Download the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Check dbt can reach RDS
+        working-directory: transform
+        run: dbt debug --profiles-dir .

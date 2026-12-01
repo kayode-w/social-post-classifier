@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: fct_post_quality
+    description: >
+      One row per English post. Three quality checks, whether the post passed all of them,
+      and its VADER sentiment. Sentiment is null for posts not yet scored by sentiment.py.
+    columns:
+      - name: post_id
+        description: Mastodon post id. Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: source_hashtag
+        description: The hashtag the post was fetched under.
+      - name: created_at
+        description: When the post was written on Mastodon.
+      - name: language
+        description: Post language. Always 'en' here (filtered in this model).
+      - name: is_original
+        description: True if the post is not a boost.
+      - name: is_not_stuffed
+        description: True if the post carries 8 or fewer hashtags. 8 was set from the highest median tag count per hashtag (7).
+      - name: is_on_topic
+        description: >
+          True if the post's own words (hashtags removed) contain at least one keyword
+          for its source_hashtag, from the hashtag_keywords seed. Whole word, case insensitive.
+      - name: passed_quality_check
+        description: True only if is_original, is_not_stuffed and is_on_topic are all true. A "real" post.
+      - name: sentiment_score
+        description: VADER compound score, from -1 (very negative) to 1 (very positive).
+      - name: sentiment_label
+        description: positive if sentiment_score >= 0.05, negative if <= -0.05, otherwise neutral (VADER's standard cut-offs).
+        data_tests:
+          - accepted_values:
+              values: ['positive', 'neutral', 'negative']
+      - name: scored_at
+        description: When sentiment.py scored the post. Not when the post was written.
+
+  - name: fct_quality_score_tbl
+    description: >
+      One row per hashtag. How much of each hashtag is real conversation (quality),
+      and how far off its mood is if you read the raw hashtag instead of the real posts (gaps).
+      Percentages mean "out of every 100". Raw (_all) divides by all posts; real (_clean)
+      divides by posts that passed the quality check. Full ledger: Obsidian, Social Post Classifier Metrics.
+    columns:
+      - name: source_hashtag
+        description: The hashtag.
+        data_tests:
+          - unique
+          - not_null
+      - name: posts
+        description: All English posts under the hashtag. count(*).
+      - name: pct_original
+        description: original / posts x 100. Share of posts that are not boosts.
+      - name: pct_not_stuffed
+        description: not_stuffed / posts x 100. Share of posts with 8 or fewer hashtags.
+      - name: pct_on_topic
+        description: on_topic / posts x 100. Share of posts that mention a keyword for their hashtag.
+      - name: quality_score
+        description: passed_qc / posts x 100. Out of every 100 posts, how many are real (pass all three checks).
+      - name: pct_positive_all
+        description: Raw. positive_all / posts x 100. Out of every 100 posts, junk included, how many are positive.
+      - name: pct_positive_clean
+        description: Real. positive_clean / passed_qc x 100. Out of every 100 real posts, how many are positive.
+      - name: positive_gap
+        description: >
+          pct_positive_clean minus pct_positive_all, in percentage points. How far off the positive
+          share is if you read the raw hashtag. Positive means the junk hides positivity.
+      - name: pct_negative_all
+        description: Raw. negative_all / posts x 100. Out of every 100 posts, junk included, how many are negative.
+      - name: pct_negative_clean
+        description: Real. negative_clean / passed_qc x 100. Out of every 100 real posts, how many are negative.
+      - name: negative_gap
+        description: >
+          pct_negative_clean minus pct_negative_all, in percentage points. How far off the negative
+          share is if you read the raw hashtag. Positive means the junk hides negativity.
