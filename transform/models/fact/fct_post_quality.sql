@@ -45,9 +45,18 @@ post_quality as
 	)
 
 select 
-*,
-case
-	when is_original and is_not_stuffed and is_on_topic then true
-	else false
-	end as passed_quality_check
+    post_id,
+    source_hashtag,
+    created_at,
+    language,
+    is_original,
+    is_not_stuffed,
+    is_on_topic,
+    case
+        when is_original and is_not_stuffed and is_on_topic then true
+        else false
+    end as passed_quality_check,
+    sentiment_score,
+    sentiment_label,
+    scored_at
 from post_quality

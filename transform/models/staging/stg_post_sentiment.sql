@@ -13,15 +13,5 @@ with prime as
         {{source('mastodon', 'post_sentiment')}}
 )
 select 
-post_id,
-source_hashtag,
-created_at,
-language,
-is_original,
-is_not_stuffed,
-is_on_topic,
-passed_quality_check,
-sentiment_score,
-sentiment_label,
-scored_at
+*
 from prime
