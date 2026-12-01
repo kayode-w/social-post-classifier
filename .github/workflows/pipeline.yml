@@ -1,10 +1,11 @@
 name: pipeline
 
-# Version 2: runs the whole pipeline, in order. Any failed step stops the rest.
+# Version 3: runs the whole pipeline, in order, on a schedule or on demand.
+# Any failed step stops the rest. RDS must be running when the schedule fires.
 on:
   workflow_dispatch:            # the "Run workflow" button on the Actions tab
-  push:
-    branches: [github_actions]  # also runs on every push to this branch, for testing. Remove later.
+  schedule:
+    - cron: "15 0 * * *"        # every day at 00:15 UTC (00:15 Irish winter time, 01:15 summer)
 
 jobs:
   run:
